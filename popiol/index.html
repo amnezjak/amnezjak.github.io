@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#12262b;--pan:#17323a;--pan2:#21454e;--ink:#fbeed8;--dim:#b9c9c3;--me:#4fe0cd;--foe:#ff5a3c;--sand:#f2c795}
+:root{color-scheme:dark;--bg:#12262b;--pan:#17323a;--pan2:#21454e;--ink:#fbeed8;--dim:#b9c9c3;--me:#4fe0cd;--hp:#6fd84a;--foe:#ff5a3c;--sand:#f2c795}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Saira Semi Condensed","Arial Narrow",sans-serif;overflow:hidden;display:flex;flex-direction:column}
@@ -59,7 +59,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #team [aria-pressed=true]{background:var(--pan2);border-color:var(--me)}
 #team .t{display:flex;justify-content:space-between;width:100%;font-size:17px}
 #team small{font-size:13px;font-weight:500;color:var(--dim)}
-.hp{height:8px;width:100%;background:#0b181b;display:block}.hp i{display:block;height:100%;background:var(--me)}
+.hp{height:8px;width:100%;background:#0b181b;display:block}.hp i{display:block;height:100%;background:var(--hp)}
 .ap{letter-spacing:2px;color:var(--sand)}
 #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #acts button{font-size:15px;padding:4px 6px}#acts [aria-pressed=true]{background:var(--sand);color:#2a1708}
@@ -393,7 +393,7 @@ function draw(dt){
   c.textAlign='center';c.lineJoin='round';const fnt=(s)=>c.font=`700 ${s}px "Saira Semi Condensed","Arial Narrow",sans-serif`,out=(s,x,y,f)=>{c.strokeStyle='#12262b';c.lineWidth=4;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)};
   const su=u&&canShoot(u)&&!busy&&mode!=='nade'&&mode!=='heal';
   for(const v of units()){if(!alive(v))continue;const a=an(v),z=(LOOK[v.k].z||1),p=scr(a.x+a.lx,a.y+a.ly,60*z),w=Math.max(30,34*cam.s)*(z>1?1.5:1);
-    c.fillStyle='#12262b';c.fillRect(p[0]-w/2-1.5,p[1]-1.5,w+3,8);c.fillStyle=v.me?'#4fe0cd':'#ff5a3c';c.fillRect(p[0]-w/2,p[1],w*v.hp/v.mx,5);c.fillStyle='#12262b';for(let i=1;i<v.mx;i++)if(v.mx<16)c.fillRect(p[0]-w/2+w*i/v.mx-.5,p[1],1,5);
+    c.fillStyle='#12262b';c.fillRect(p[0]-w/2-1.5,p[1]-1.5,w+3,8);c.fillStyle=v.me?'#6fd84a':'#ff5a3c';c.fillRect(p[0]-w/2,p[1],w*v.hp/v.mx,5);c.fillStyle='#12262b';for(let i=1;i<v.mx;i++)if(v.mx<16)c.fillRect(p[0]-w/2+w*i/v.mx-.5,p[1],1,5);
     if(!v.me){fnt(15);if(!v.al)out('?',p[0]+w/2+9,p[1]+8,'#fff0c2');if(su){const o=odds(u,v,{snipe:mode==='snipe'});if(o)out(o.p+'%',p[0],p[1]-6,tgt&&tgt.id===v.id?'#ffd79a':'#fff')}}
     if(v.ow){c.strokeStyle='#4fe0cd';c.lineWidth=2.4;c.beginPath();c.ellipse(p[0],p[1]-12,10,6,0,0,7);c.stroke();ell(c,p[0],p[1]-12,3,3,'#4fe0cd')}}
   if(tgt){const p=scr(tgt.x,tgt.y,24),r=30*cam.s+Math.sin(now*5)*2;c.strokeStyle='#ff5a3c';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.arc(p[0],p[1],r,i*1.571+.35,i*1.571+1.2);c.stroke()}}
