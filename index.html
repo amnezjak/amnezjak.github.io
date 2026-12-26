@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Klockowisko</title>
-<meta name="claude:search" content="Gra 3D w budowanie z klocków na płaskiej macie modelarskiej. Gracz chodzi klawiszami WSAD, skacze, wybiera drewno, cegłę lub szkło, stawia i usuwa klocki. Piaskownica voxelowa, voxel building sandbox, z widokiem z pierwszej osoby.">
+<meta name="claude:search" content="Gra 3D w budowanie z klocków na płaskiej macie modelarskiej. Gracz chodzi klawiszami WSAD, skacze, wybiera drewno, cegłę, szkło lub skałę, stawia i usuwa klocki. Piaskownica voxelowa, voxel building sandbox, z widokiem z pierwszej osoby.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
 <style>
@@ -38,7 +38,7 @@ dd{margin:0}
 #touch{position:fixed;right:20px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 #touch button{background:var(--paper);min-height:54px;padding:0 18px;border-radius:4px}
 #touch button[aria-pressed=true]{background:#c8402f;color:#fff}
-@media(max-width:520px){#mats{gap:7px}#mats kbd{display:none}#mats button{padding-right:10px;gap:7px}#mats i{width:30px;height:30px}#card{padding:22px}}
+@media(max-width:520px){#mats{gap:7px}#mats kbd{display:none}#mats button{flex-direction:column;padding:8px 12px 6px;gap:3px;min-width:70px}#mats i{width:30px;height:30px}#card{padding:22px}}
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@ dd{margin:0}
 <div id="toast" role="status" hidden></div>
 <div id="menu"><div id="card">
   <h1>Klockowisko</h1>
-  <p>Wielka mata, trzy materiały. Zbuduj, co chcesz.</p>
+  <p>Wielka mata, cztery materiały. Zbuduj, co chcesz.</p>
   <dl id="help"></dl>
   <button id="go">Zacznij budować</button><button id="clear">Wyczyść matę</button>
 </div></div>
@@ -137,6 +137,21 @@ const MATS = [
     g.fillStyle = 'rgba(255,255,255,.5)';
     g.beginPath(); g.moveTo(40,150); g.lineTo(150,40); g.lineTo(186,40); g.lineTo(40,186); g.fill();
     g.strokeStyle = 'rgba(235,250,255,.95)'; g.lineWidth = 16; g.strokeRect(8, 8, s-16, s-16);
+  })},
+  {name:'Skała', pitch:85, canvas:draw(256, (g, s) => {
+    g.fillStyle = '#87909a'; g.fillRect(0, 0, s, s);
+    const facet = (c, ...p) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i+1]); g.fill(); };
+    facet('#a3abb3', 0,0, 118,0, 84,74, 0,102);
+    facet('#949da6', 118,0, 256,0, 256,68, 168,96, 84,74);
+    facet('#78818c', 84,74, 168,96, 142,186, 52,170, 0,102);
+    facet('#8d96a0', 168,96, 256,68, 256,190, 142,186);
+    facet('#6b747f', 0,102, 52,170, 38,256, 0,256);
+    facet('#7f8893', 52,170, 142,186, 166,256, 38,256);
+    facet('#707985', 142,186, 256,190, 256,256, 166,256);
+    g.strokeStyle = '#59626d'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+    g.moveTo(118,0); g.lineTo(84,74); g.lineTo(52,170); g.lineTo(38,256);
+    g.moveTo(84,74); g.lineTo(168,96); g.lineTo(142,186); g.lineTo(166,256); g.stroke();
+    edge(g, s, '#b4bbc2', '#5d6671');
   })}
 ];
 const box = new THREE.BoxGeometry(1, 1, 1);
@@ -290,7 +305,7 @@ pick(1);
 $('help').innerHTML = (touch ? [
   ['Gałka','chodzenie'], ['Przeciągnij','rozglądanie'], ['Dotknij','postaw klocek'], ['Usuwanie','dotyk usuwa klocki']
 ] : [
-  ['W S A D','chodzenie, <kbd>Shift</kbd> bieg'], ['Spacja','skok'], ['1 2 3','wybór materiału, też kółkiem myszy'],
+  ['W S A D','chodzenie, <kbd>Shift</kbd> bieg'], ['Spacja','skok'], ['1 2 3 4','wybór materiału, też kółkiem myszy'],
   ['Lewy klik','postaw klocek, też <kbd>E</kbd>'], ['Prawy klik','usuń klocek, też <kbd>X</kbd>']
 ]).map(([k, v]) => '<dt><kbd>' + k + '</kbd></dt><dd>' + v + '</dd>').join('');
 function release() { for (const k in keys) keys[k] = false; stick.x = stick.y = 0; jumpHeld = false; }
@@ -334,13 +349,13 @@ addEventListener('keydown', e => {
   }
   if (e.ctrlKey || e.metaKey) return;
   keys[e.code] = true;
-  if (/^(Digit|Numpad)[123]$/.test(e.code)) pick(+e.code.slice(-1));
+  if (/^(Digit|Numpad)[1234]$/.test(e.code)) pick(+e.code.slice(-1));
   if (e.code === 'KeyE') build();
   if (e.code === 'KeyX') dig();
 });
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', release);
-addEventListener('wheel', e => { if (playing && e.deltaY) pick((sel - 1 + (e.deltaY > 0 ? 1 : 2)) % 3 + 1); }, {passive:true});
+addEventListener('wheel', e => { if (playing && e.deltaY) pick((sel - 1 + (e.deltaY > 0 ? 1 : MATS.length - 1)) % MATS.length + 1); }, {passive:true});
 addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
 document.addEventListener('mousemove', e => { if (locked && playing) look(-e.movementX*.0023, -e.movementY*.0023); });
 document.addEventListener('mousedown', e => { if (locked && playing) { if (e.button === 0) build(); if (e.button === 2) dig(); } });
